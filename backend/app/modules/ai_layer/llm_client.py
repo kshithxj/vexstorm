@@ -10,13 +10,32 @@ logger = logging.getLogger(__name__)
 
 
 class LLMClient:
-    """Centralized LLM client for all AI operations."""
+    """Centralized LLM client for all AI operations.
+
+    Supports Cerebras (preferred) and OpenAI as fallback.
+    Cerebras uses an OpenAI-compatible API at https://api.cerebras.ai/v1.
+    """
 
     def __init__(self):
-        self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY) if settings.OPENAI_API_KEY else None
+        self.client = self._build_client()
         self.model = settings.LLM_MODEL
         self.temperature = settings.LLM_TEMPERATURE
         self.max_tokens = settings.LLM_MAX_TOKENS
+
+    def _build_client(self):
+        """Build the LLM client, preferring Cerebras over OpenAI."""
+        if settings.CEREBRAS_API_KEY:
+            logger.info("Using Cerebras LLM backend (%s)", settings.LLM_MODEL)
+            return AsyncOpenAI(
+                api_key=settings.CEREBRAS_API_KEY,
+                base_url=settings.CEREBRAS_BASE_URL,
+            )
+        elif settings.OPENAI_API_KEY:
+            logger.info("Using OpenAI LLM backend (Cerebras key not set)")
+            return AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        else:
+            logger.warning("No LLM API key configured — AI features will use mock fallbacks")
+            return None
 
     async def generate(
         self,

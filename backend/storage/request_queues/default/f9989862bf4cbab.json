@@ -1,0 +1,17 @@
+{
+  "unique_key": "https://www-cdn.anthropic.com/fed9cc193a14b84131812372d8d5857f8f304c52/model_card_claude_3_addendum.pdf",
+  "url": "https://www-cdn.anthropic.com/fed9cc193a14b84131812372d8d5857f8f304c52/Model_Card_Claude_3_Addendum.pdf",
+  "method": "GET",
+  "payload": null,
+  "headers": {},
+  "user_data": {
+    "__crawlee": {
+      "enqueueStrategy": "same-domain",
+      "crawlDepth": 3
+    }
+  },
+  "retry_count": 0,
+  "no_retry": false,
+  "loaded_url": null,
+  "handled_at": null
+}

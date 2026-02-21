@@ -1,0 +1,16 @@
+{
+  "unique_key": "https://anthropic.com/careers",
+  "url": "https://anthropic.com/careers",
+  "method": "GET",
+  "payload": null,
+  "headers": {},
+  "user_data": {
+    "__crawlee": {
+      "state": 4
+    }
+  },
+  "retry_count": 0,
+  "no_retry": false,
+  "loaded_url": null,
+  "handled_at": "2026-02-21 11:25:00.450219+00:00"
+}

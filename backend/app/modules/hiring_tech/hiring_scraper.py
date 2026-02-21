@@ -11,6 +11,7 @@ import logging
 import re
 import httpx
 from bs4 import BeautifulSoup
+from datetime import timedelta
 from crawlee.crawlers import BeautifulSoupCrawler, BeautifulSoupCrawlingContext
 from crawlee import ConcurrencySettings
 from app.config import settings
@@ -149,9 +150,11 @@ class HiringScraper:
 
         crawler = BeautifulSoupCrawler(
             max_requests_per_crawl=15,
-            request_handler_timeout=settings.REQUEST_TIMEOUT,
+            request_handler_timeout=timedelta(seconds=settings.REQUEST_TIMEOUT),
             concurrency_settings=ConcurrencySettings(
                 max_concurrency=3,
+                min_concurrency=1,
+                desired_concurrency=1,
             ),
         )
 

@@ -74,7 +74,7 @@ class LLMClient:
         """Generate a JSON response from the LLM."""
         if not self.client:
             logger.warning("No OPENAI_API_KEY set — returning mock JSON response")
-            return "{}"
+            return ""
 
         try:
             response = await self.client.chat.completions.create(
@@ -90,7 +90,7 @@ class LLMClient:
             return response.choices[0].message.content
         except Exception as e:
             logger.error("LLM JSON call failed: %s", str(e))
-            return "{}"
+            return ""
 
     def _mock_response(self, prompt: str) -> str:
         """Return a mock response when no API key is available."""

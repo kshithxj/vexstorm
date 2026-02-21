@@ -1,11 +1,13 @@
 """
 Signal Synthesizer LLM — Uses LLM to synthesize signals from all modules.
+Now includes DataVex service catalog context and strategic analysis.
 """
 
 import json
 import logging
 from app.modules.ai_layer.llm_client import LLMClient
 from app.modules.ai_layer.prompt_templates import SIGNAL_SYNTHESIS_SYSTEM, SIGNAL_SYNTHESIS_USER
+from app.service_catalog import get_service_catalog_text
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +29,7 @@ class SignalSynthesizerLLM:
         """Synthesize all module signals into a unified intelligence report."""
         prompt = SIGNAL_SYNTHESIS_USER.format(
             domain=domain,
-            services=", ".join(services) if services else "General IT Services",
+            services=get_service_catalog_text(),
             website_signals=json.dumps(website_signals, indent=2, default=str),
             news_signals=json.dumps(news_signals, indent=2, default=str),
             hiring_signals=json.dumps(hiring_signals, indent=2, default=str),
@@ -57,6 +59,7 @@ class SignalSynthesizerLLM:
                 "description": f"Company at {domain}",
                 "industry": "Technology",
                 "stage": "Growth",
+                "employee_estimate": "Unknown",
             },
             "growth_signals": [
                 {"signal": s.get("signal", ""), "evidence": s.get("evidence", ""), "strength": "medium"}
@@ -70,5 +73,11 @@ class SignalSynthesizerLLM:
                 {"signal": s.get("title", ""), "evidence": s.get("category", ""), "strength": "medium"}
                 for s in news.get("signals", [])[:5]
             ],
+            "strategic_context": {
+                "recent_pivots": "Unable to determine — LLM unavailable. Check news signals for pivot indicators.",
+                "technical_debt_indicators": "Review tech stack and infra maturity scores for insights.",
+                "fiscal_indicators": "Check news for funding/fiscal signals.",
+                "competitive_position": "Insufficient data without LLM analysis.",
+            },
             "why_now": "Multiple growth and technology signals indicate this company is actively expanding.",
         }

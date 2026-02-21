@@ -5,6 +5,7 @@ handling, automatic retries, and smart link discovery.
 
 import asyncio
 import logging
+from datetime import timedelta
 from crawlee.crawlers import BeautifulSoupCrawler, BeautifulSoupCrawlingContext
 from crawlee import ConcurrencySettings
 from app.config import settings
@@ -28,9 +29,11 @@ class WebsiteScraper:
 
         crawler = BeautifulSoupCrawler(
             max_requests_per_crawl=self.MAX_PAGES,
-            request_handler_timeout=settings.REQUEST_TIMEOUT,
+            request_handler_timeout=timedelta(seconds=settings.REQUEST_TIMEOUT),
             concurrency_settings=ConcurrencySettings(
                 max_concurrency=5,
+                min_concurrency=1,
+                desired_concurrency=1,
             ),
         )
 

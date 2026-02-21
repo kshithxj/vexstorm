@@ -1,0 +1,17 @@
+{
+  "unique_key": "https://anthropic.com/claude-opus-4-5-system-card",
+  "url": "https://anthropic.com/claude-opus-4-5-system-card",
+  "method": "GET",
+  "payload": null,
+  "headers": {},
+  "user_data": {
+    "__crawlee": {
+      "enqueueStrategy": "same-domain",
+      "crawlDepth": 3
+    }
+  },
+  "retry_count": 0,
+  "no_retry": false,
+  "loaded_url": null,
+  "handled_at": null
+}

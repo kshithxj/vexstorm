@@ -1,0 +1,18 @@
+{
+  "unique_key": "https://www.anthropic.com/news/claude-is-a-space-to-think",
+  "url": "https://www.anthropic.com/news/claude-is-a-space-to-think",
+  "method": "GET",
+  "payload": null,
+  "headers": {},
+  "user_data": {
+    "__crawlee": {
+      "enqueueStrategy": "same-domain",
+      "state": 4,
+      "crawlDepth": 1
+    }
+  },
+  "retry_count": 0,
+  "no_retry": false,
+  "loaded_url": null,
+  "handled_at": "2026-02-21 11:25:14.075726+00:00"
+}

@@ -1,0 +1,18 @@
+{
+  "unique_key": "https://www.pinecone.io/careers/4ef4269b-94c4-4c7c-93ee-15a882caa767",
+  "url": "https://www.pinecone.io/careers/4ef4269b-94c4-4c7c-93ee-15a882caa767/",
+  "method": "GET",
+  "payload": null,
+  "headers": {},
+  "user_data": {
+    "__crawlee": {
+      "enqueueStrategy": "same-domain",
+      "state": 4,
+      "crawlDepth": 1
+    }
+  },
+  "retry_count": 0,
+  "no_retry": false,
+  "loaded_url": null,
+  "handled_at": "2026-02-22 05:46:33.081516+00:00"
+}

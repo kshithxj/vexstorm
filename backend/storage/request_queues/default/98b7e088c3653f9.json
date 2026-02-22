@@ -1,0 +1,17 @@
+{
+  "unique_key": "https://docs.pinecone.io/guides/inference/understanding-inference",
+  "url": "https://docs.pinecone.io/guides/inference/understanding-inference",
+  "method": "GET",
+  "payload": null,
+  "headers": {},
+  "user_data": {
+    "__crawlee": {
+      "enqueueStrategy": "same-domain",
+      "crawlDepth": 2
+    }
+  },
+  "retry_count": 0,
+  "no_retry": false,
+  "loaded_url": null,
+  "handled_at": null
+}

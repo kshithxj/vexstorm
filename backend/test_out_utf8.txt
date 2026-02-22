@@ -1,0 +1,58 @@
+﻿Starting analysis for anthropic.com...
+Analysis started with ID: bb42cea6-fbeb-4e0a-9b41-f26dc996bfdc
+Status: processing (10%) - Crawling & collecting intelligence...
+Status: processing (10%) - Crawling & collecting intelligence...
+Status: processing (10%) - Crawling & collecting intelligence...
+Status: processing (10%) - Crawling & collecting intelligence...
+Status: processing (10%) - Crawling & collecting intelligence...
+Status: completed (100%) - 
+
+==================================================
+FINAL REPORT (Subset showing the 5 gap fixes)
+==================================================
+
+1. VERDICT (PURSUE/PASS/MONITOR):
+{}
+
+2. PRIMARY DECISION MAKER:
+{
+  "name": "Aabhas Sharma",
+  "title": "CTO",
+  "role_category": "technology",
+  "priority": 0,
+  "source": "https://www.anthropic.com/claude/sonnet"
+}
+
+3. DATAVEX SERVICE MATCHES:
+Top Match: Application Development (30% fit)
+
+4. STRATEGIC CONTEXT:
+{}
+
+5. RESEARCH JOURNEY TRACE (13 steps):
+  [0.0s] Orchestrator -> Pipeline started
+      Result: Analyzing anthropic.com against DataVex services: Application Development, AI & Data Analytics, Cloud & DevOps, Digital Transformation
+  [1.38s] NewsFetcher -> Searched news for anthropic.com
+      Result: Found 10 news articles
+  [9.9s] WebsiteCrawler -> Crawled anthropic.com
+      Result: Fetched 11 pages
+  [10.1s] WebsiteParser -> Parsed HTML content
+      Result: Extracted 141 headings, 226 paragraphs, 7 technologies
+  [16.08s] HiringScraper -> Scraped job listings for anthropic.com
+      Result: Found 32 job listings
+  [16.08s] TechAnalyzer -> Analyzed tech stack and infra maturity
+      Result: Stack maturity: emerging. Infra maturity: basic. Hiring velocity: high
+  [16.32s] DecisionMakerFinder -> Scanned 11 pages for leadership data
+      Result: Found 5 decision-makers. Primary target: Aabhas Sharma (CTO)
+  [16.32s] SignalSynthesizerAgent -> LLM synthesis of all signals
+      Result: Generated company overview, 0 growth signals, 0 tech signals, 0 market signals
+  [16.32s] ServiceMatcher -> Matched DataVex services to company signals
+      Result: Top match: Application Development (30% fit)
+  [16.33s] ScoringEngine -> Lead score calculation
+      Result: Score: 59.0/100 (Grade: B)
+  [16.33s] ReasoningAgent -> Verdict generation
+      Result: Verdict: UNKNOWN (confidence: unknown). 0 reasoning steps.
+  [16.33s] OutreachAgent -> Personalized outreach generation
+      Result: Generated outreach for unknown target. 0 email drafts created.
+  [16.33s] Orchestrator -> Pipeline completed
+      Result: Full analysis completed in 16.33s

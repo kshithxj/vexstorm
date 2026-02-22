@@ -87,3 +87,41 @@ class ScoringRules:
         score += min(len(primary) * 3, 20)
 
         return min(score, 100)
+
+    def score_competitive(self, competitive_data: dict) -> float:
+        """Score competitive intelligence signals (0-15 bonus)."""
+        if not competitive_data:
+            return 0.0
+            
+        competitors = competitive_data.get("competitors", [])
+        
+        # Award 5 points per direct competitor detected, capped at 15 points max
+        bonus = len(competitors) * 5.0
+        return min(bonus, 15.0)
+
+    def score_company_size_penalty(self, company_overview: dict) -> float:
+        """Calculate a penalty to aggressively down-score large companies (targeting SMBs/Startups)."""
+        if not company_overview:
+            return 0.0
+            
+        stage = str(company_overview.get("stage", "")).lower()
+        employees = str(company_overview.get("employee_estimate", "")).lower()
+        
+        penalty = 0.0
+        
+        # Severe penalty for obvious massive/Enterprise scale
+        if "enterprise" in stage or "public" in stage or "mature" in stage:
+            penalty = -35.0
+        elif any(large_kw in employees for large_kw in ["1000+", "5000+", "10,000+", "10000+"]):
+            penalty = -35.0
+            
+        # Moderate penalty for mid-market / late-stage
+        elif "late-stage" in stage or "mid-market" in stage:
+            if penalty == 0.0: # Don't overwrite if severe was hit
+                penalty = -15.0
+        elif any(mid_kw in employees for mid_kw in ["500-1000", "501-1000"]):
+            if penalty == 0.0:
+                penalty = -15.0
+                
+        # Startups / Early scale get 0 penalty (we want them to score high)
+        return penalty

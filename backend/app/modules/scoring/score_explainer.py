@@ -40,8 +40,11 @@ class ScoreExplainer:
                         f"{weakest[0].replace('_', ' ')} (score: {weakest[1]})."
                     )
 
-        # Grade-based recommendation
-        if total >= 75:
+        # Giant tech company check
+        is_giant = score_result.get("is_global_tech_giant", False)
+        if is_giant:
+            parts.append("This company is a massive global tech giant and falls far outside our target SMB market.")
+        elif total >= 75:
             parts.append("This is a HIGH PRIORITY lead — recommend immediate outreach.")
         elif total >= 50:
             parts.append("This is a MODERATE PRIORITY lead — worth pursuing with a tailored approach.")

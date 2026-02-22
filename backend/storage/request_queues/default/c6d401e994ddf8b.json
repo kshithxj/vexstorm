@@ -1,0 +1,16 @@
+{
+  "unique_key": "https://pinecone.io/work-with-us",
+  "url": "https://pinecone.io/work-with-us",
+  "method": "GET",
+  "payload": null,
+  "headers": {},
+  "user_data": {
+    "__crawlee": {
+      "state": 6
+    }
+  },
+  "retry_count": 0,
+  "no_retry": false,
+  "loaded_url": null,
+  "handled_at": "2026-02-22 05:45:42.206922+00:00"
+}

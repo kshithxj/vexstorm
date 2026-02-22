@@ -1,0 +1,17 @@
+{
+  "unique_key": "https://docs.pinecone.io/guides/assistant/quickstart/sdk-quickstart",
+  "url": "https://docs.pinecone.io/guides/assistant/quickstart/sdk-quickstart",
+  "method": "GET",
+  "payload": null,
+  "headers": {},
+  "user_data": {
+    "__crawlee": {
+      "enqueueStrategy": "same-domain",
+      "crawlDepth": 2
+    }
+  },
+  "retry_count": 0,
+  "no_retry": false,
+  "loaded_url": null,
+  "handled_at": null
+}

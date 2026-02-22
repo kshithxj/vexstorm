@@ -46,4 +46,5 @@ class AnalysisReport(BaseModel):
     score_explanation: Optional[str] = None
     why_now: Optional[str] = None
     reasoning_trace: list[dict] = Field(default_factory=list)
+    competitive_positioning: dict = Field(default_factory=dict)
     outreach_plan: dict = Field(default_factory=dict)

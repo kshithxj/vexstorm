@@ -87,7 +87,18 @@ class LLMClient:
                 max_tokens=self.max_tokens,
                 response_format={"type": "json_object"},
             )
-            return response.choices[0].message.content
+            content = response.choices[0].message.content.strip()
+            
+            # Aggressively strip markdown JSON formatting if the LLM hallucinated it
+            if content.startswith("```json"):
+                content = content[7:]
+            elif content.startswith("```"):
+                content = content[3:]
+            
+            if content.endswith("```"):
+                content = content[:-3]
+                
+            return content.strip()
         except Exception as e:
             logger.error("LLM JSON call failed: %s", str(e))
             return ""

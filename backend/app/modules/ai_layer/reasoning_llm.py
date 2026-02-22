@@ -23,12 +23,17 @@ class ReasoningLLM:
         signals: dict,
         score: dict,
         service_matches: list[dict] = None,
+        company_name: str = None,
+        competitive_data: dict = None,
     ) -> dict:
         """Generate a reasoning trace and verdict.
 
         Returns:
             Dict with 'reasoning_steps', 'verdict', and 'overall_assessment'.
         """
+        # Inject competitive gaps into signals for the prompt
+        if competitive_data:
+            signals["competitive_positioning"] = competitive_data
         prompt = REASONING_USER.format(
             domain=domain,
             services=get_service_catalog_text(),

@@ -23,10 +23,12 @@ class LeadScoringEngine:
 
     def calculate_score(
         self,
-        website_signals: dict,
-        news_signals: dict,
-        hiring_signals: dict,
-        synthesized: dict,
+        domain: str = "",
+        website_signals: dict = None,
+        news_signals: dict = None,
+        hiring_signals: dict = None,
+        synthesized: dict = None,
+        competitive_data: dict = None,
     ) -> dict:
         """Calculate overall lead score from all signal sources."""
 
@@ -44,9 +46,33 @@ class LeadScoringEngine:
             + tech_score * self.weights["tech"]
         )
 
-        # Apply synthesis bonus
-        synthesis_bonus = self._synthesis_bonus(synthesized)
-        total = min(total + synthesis_bonus, 100)
+        # Apply synthesis attributes (no longer adds to score to ensure determinism)
+        synthesis_bonus = 0.0
+        
+        # Apply competitive attributes (strict deterministic calculation)
+        competitive_bonus = self.rules.score_competitive(competitive_data)
+        
+        company_overview = synthesized.get("company_overview", {})
+        
+        # Apply company scale penalty to aggressively down-vote Large/Enterprise firms
+        scale_penalty = self.rules.score_company_size_penalty(company_overview)
+        
+        # Add bonuses and penalties to the total, cap at 100, floor at 0
+        total = max(min(total + competitive_bonus + scale_penalty, 100.0), 0.0)
+
+        # Tech giant penalty: clamp score extremely low for non-target massive companies
+        is_global_tech_giant = company_overview.get("is_global_tech_giant", False)
+        
+        # Hardcoded fallback list for massive domains
+        GIANT_DOMAINS = ["amazon.com", "google.com", "microsoft.com", "apple.com", "meta.com", "facebook.com", "netflix.com", "salesforce.com", "oracle.com", "ibm.com", "sap.com"]
+        if any(gd in domain.lower() for gd in GIANT_DOMAINS):
+            is_global_tech_giant = True
+
+        if is_global_tech_giant:
+            total = min(total, 15.0)
+            logger.info("Applied global tech giant penalty to score for domain: %s", domain)
+        else:
+            total = min(total, 100)
 
         result = {
             "total_score": round(total, 1),
@@ -57,7 +83,10 @@ class LeadScoringEngine:
                 "hiring_signals": round(hiring_score, 1),
                 "tech_signals": round(tech_score, 1),
                 "synthesis_bonus": round(synthesis_bonus, 1),
+                "competitive_bonus": round(competitive_bonus, 1),
+                "scale_penalty": round(scale_penalty, 1),
             },
+            "is_global_tech_giant": is_global_tech_giant,
             "weights": self.weights,
         }
 

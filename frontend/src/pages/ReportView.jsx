@@ -4,6 +4,7 @@ import SignalCard from '../components/SignalCard'
 import ScoreCard from '../components/ScoreCard'
 import OutreachPreview from '../components/OutreachPreview'
 import TimelineEvents from '../components/TimelineEvents'
+import CompetitiveInsightsCard from '../components/CompetitiveInsightsCard'
 import { getAnalysisResult } from '../api/analysisApi'
 
 export default function ReportView() {
@@ -135,6 +136,14 @@ export default function ReportView() {
                             <SignalCard key={i} signal={s} type="market" />
                         ))}
                     </div>
+                </section>
+            )}
+
+            {/* Competitive Positioning */}
+            {report.competitive_positioning && report.competitive_positioning.competitors_detected?.length > 0 && (
+                <section className="report-section slide-up" style={{ animationDelay: '0.32s' }}>
+                    <h2 className="section-title">⚔️ Competitive Strategy</h2>
+                    <CompetitiveInsightsCard positioning={report.competitive_positioning} />
                 </section>
             )}
 

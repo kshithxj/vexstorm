@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.analysis_routes import router as analysis_router
 from app.api.health_routes import router as health_router
+from app.api.discovery_routes import router as discovery_router
 from app.config import settings
 from app.logging_config import setup_logging
 
@@ -31,6 +32,7 @@ app.add_middleware(
 # --- Register Routers ---
 app.include_router(health_router, tags=["Health"])
 app.include_router(analysis_router, prefix="/api", tags=["Analysis"])
+app.include_router(discovery_router, prefix="/api", tags=["Discovery"])
 
 
 @app.on_event("startup")

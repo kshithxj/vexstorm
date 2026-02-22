@@ -30,6 +30,7 @@ from app.modules.hiring_tech.job_signal_classifier import JobSignalClassifier
 from app.modules.hiring_tech.tech_stack_detector import TechStackDetector
 from app.modules.hiring_tech.infra_maturity_estimator import InfraMaturityEstimator
 from app.modules.outreach.decision_maker_finder import DecisionMakerFinder
+from app.modules.competitive.competitor_engine import CompetitorIntelligenceEngine
 from app.modules.ai_layer.signal_synthesizer_llm import SignalSynthesizerLLM
 from app.modules.ai_layer.reasoning_llm import ReasoningLLM
 from app.modules.ai_layer.outreach_llm import OutreachLLM
@@ -163,22 +164,54 @@ class CompanyAnalysisOrchestrator:
                 data_points=len(service_matches),
             )
 
-            # --- Phase 3: Scoring ---
+            # --- Phase 3: Competitive Intelligence ---
+            repo.save_status(analysis_id, {
+                "analysis_id": analysis_id,
+                "domain": domain,
+                "status": "processing",
+                "phase": "competitive_intelligence",
+                "phase_label": "Analyzing competitive landscape...",
+                "progress": 55,
+            })
+
+            comp_engine = CompetitorIntelligenceEngine()
+            competitive_data = await comp_engine.run_competitive_analysis(
+                domain,
+                {
+                    "company_overview": synthesized_signals.get("company_overview", {}),
+                    "tech_signals": synthesized_signals.get("tech_signals", []),
+                    "market_signals": synthesized_signals.get("market_signals", []),
+                }
+            )
+
+            trace.add_step(
+                agent="CompetitorEngine",
+                action="Performed competitive analysis",
+                result_summary=(
+                    f"Identified {len(competitive_data.get('competitors', []))} competitors. "
+                    f"Positioning: {competitive_data.get('positioning_summary', 'N/A')}"
+                ),
+                data_points=len(competitive_data.get("competitors", [])),
+            )
+
+            # --- Phase 4: Scoring ---
             repo.save_status(analysis_id, {
                 "analysis_id": analysis_id,
                 "domain": domain,
                 "status": "processing",
                 "phase": "scoring",
                 "phase_label": "Calculating lead score...",
-                "progress": 60,
+                "progress": 65, # Adjusted progress
             })
 
             scoring_engine = LeadScoringEngine()
             score_result = scoring_engine.calculate_score(
+                domain=domain,
                 website_signals=website_data,
                 news_signals=news_data,
                 hiring_signals=hiring_data,
                 synthesized=synthesized_signals,
+                competitive_data=competitive_data, # Pass competitive data to scoring
             )
 
             explainer = ScoreExplainer()
@@ -193,7 +226,7 @@ class CompanyAnalysisOrchestrator:
                 ),
             )
 
-            # --- Phase 4: Reasoning & Verdict ---
+            # --- Phase 5: Reasoning & Verdict ---
             repo.save_status(analysis_id, {
                 "analysis_id": analysis_id,
                 "domain": domain,
@@ -203,12 +236,15 @@ class CompanyAnalysisOrchestrator:
                 "progress": 75,
             })
 
+            company_name = domain.split(".")[0].capitalize()
             reasoning_llm = ReasoningLLM()
             reasoning_result = await reasoning_llm.generate_reasoning(
+                company_name=company_name,
                 domain=domain,
                 signals=synthesized_signals,
                 score=score_result,
                 service_matches=service_matches,
+                competitive_data=competitive_data, # Pass competitive data to reasoning
             )
 
             verdict = reasoning_result.get("verdict", {})
@@ -224,43 +260,61 @@ class CompanyAnalysisOrchestrator:
                 ),
             )
 
-            # --- Phase 5: Outreach Strategy ---
-            repo.save_status(analysis_id, {
-                "analysis_id": analysis_id,
-                "domain": domain,
-                "status": "processing",
-                "phase": "outreach",
-                "phase_label": "Crafting personalized outreach...",
-                "progress": 88,
-            })
+            # --- Phase 6: Outreach Strategy ---
+            # Only generate outreach if the score is sufficient (>= 30)
+            if score_result.get("total_score", 0) >= 30:
+                repo.save_status(analysis_id, {
+                    "analysis_id": analysis_id,
+                    "domain": domain,
+                    "status": "processing",
+                    "phase": "outreach",
+                    "phase_label": "Crafting personalized outreach...",
+                    "progress": 88,
+                })
 
-            outreach_llm = OutreachLLM()
-            outreach_plan = await outreach_llm.generate_outreach(
-                domain=domain,
-                signals=synthesized_signals,
-                score=score_result,
-                decision_maker=primary_dm,
-                service_matches=service_matches,
-            )
+                outreach_llm = OutreachLLM()
+                outreach_plan = await outreach_llm.generate_outreach(
+                    domain=domain,
+                    signals=synthesized_signals,
+                    score=score_result,
+                    decision_maker=primary_dm,
+                    service_matches=service_matches,
+                    competitive_data=competitive_data, # Pass competitive data to outreach LLM
+                )
 
-            strategy_builder = OutreachStrategyBuilder()
-            outreach_strategy = strategy_builder.build_strategy(
-                domain=domain,
-                signals=synthesized_signals,
-                outreach_plan=outreach_plan,
-            )
+                strategy_builder = OutreachStrategyBuilder()
+                outreach_strategy = strategy_builder.build_strategy(
+                    domain=domain,
+                    signals=synthesized_signals,
+                    outreach_plan=outreach_plan,
+                    competitive_data=competitive_data, # Pass competitive data to strategy builder
+                )
 
-            trace.add_step(
-                agent="OutreachAgent",
-                action="Personalized outreach generation",
-                result_summary=(
-                    f"Generated outreach for "
-                    f"{outreach_plan.get('target_decision_maker', {}).get('name', 'unknown target')}. "
-                    f"{len(outreach_plan.get('email_drafts', []))} email drafts created."
-                ),
-            )
+                trace.add_step(
+                    agent="OutreachAgent",
+                    action="Personalized outreach generation",
+                    result_summary=(
+                        f"Generated outreach for "
+                        f"{outreach_plan.get('target_decision_maker', {}).get('name', 'unknown target')}. "
+                        f"Multi-channel sequence created."
+                    ),
+                )
+            else:
+                outreach_strategy = {
+                    "status": "rejected",
+                    "message": "Lead score is too low to warrant an outreach strategy. Automatically rejected.",
+                    "channels": [],
+                    "talking_points": [],
+                    "email_drafts": [],
+                    "sequence": []
+                }
+                trace.add_step(
+                    agent="OutreachAgent",
+                    action="Outreach skipped",
+                    result_summary="Lead rejected due to low score (< 30).",
+                )
 
-            # --- Phase 6: Final Report ---
+            # --- Phase 7: Final Report ---
             elapsed = round(time.time() - start_time, 2)
 
             trace.add_step(
